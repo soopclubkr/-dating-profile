@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🌸 소개팅 프로필 카드</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        quartz: '#514945',
+                        cordovan: '#894242',
+                        'indian-red': '#D55C5A',
+                        tulip: '#F5918F',
+                        almond: '#EBD4CC',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background-color: #EBD4CC;
+        }
+        .text-shadow {
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce {
+            animation: bounce 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const ANIMAL_EMOJIS = ['🐶', '🐱', '🐻', '🦊', '🐰', '🐯', '🦁', '🐼', '🐨', '🐹', '🦌', '🐥'];
+        
+        const VALUE_CATEGORIES = [
+            { emoji: '⛪', label: '신앙', value: '⛪ 신앙' },
+            { emoji: '👀', label: '외적 요소', value: '👀 외적 요소' },
+            { emoji: '🚀', label: '비전', value: '🚀 비전' },
+            { emoji: '💰', label: '경제관', value: '💰 경제관' },
+            { emoji: '🧩', label: '성격', value: '🧩 성격' },
+        ];
+
+        function ProfileCard({ data }) {
+            const { animalEmoji, nickname, topValues, mbti, introSentence, hobby, dateStyle } = data;
+            const hasValues = topValues.first || topValues.second || topValues.third;
+
+            return (
+                <div 
+                    id="profile-card"
+                    className="bg-white rounded-3xl overflow-hidden"
+                    style={{ boxShadow: '0 20px 60px rgba(137, 66, 66, 0.15)' }}
+                >
+                    <div className="bg-gradient-to-br from-tulip to-indian-red p-8 text-center">
+                        <div className="text-7xl mb-4 animate-bounce">
+                            {animalEmoji || '🐰'}
+                        </div>
+                        <h2 className="text-3xl font-bold text-white mb-2 text-shadow">
+                            {nickname || '닉네임을 입력해주세요'}
+                        </h2>
+                        <p className="text-white/90 text-lg italic text-shadow">
+                            {introSentence || '나를 소개하는 한 문장을 입력해주세요'}
+                        </p>
+                    </div>
+
+                    <div className="p-6 space-y-6">
+                        <div className="bg-almond/50 rounded-2xl p-5">
+                            <h3 className="text-cordovan font-bold text-lg mb-4 flex items-center gap-2">
+                                <span>💝</span>
+                                <span>가치관 TOP 3</span>
+                            </h3>
+                            {hasValues ? (
+                                <div className="space-y-3">
+                                    {topValues.first && (
+                                        <div className="flex items-center gap-3 bg-white rounded-xl p-3 shadow-sm">
+                                            <span className="text-2xl">🥇</span>
+                                            <div>
+                                                <span className="text-xs text-quartz/60">1순위</span>
+                                                <p className="text-quartz font-semibold">{topValues.first}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {topValues.second && (
+                                        <div className="flex items-center gap-3 bg-white rounded-xl p-3 shadow-sm">
+                                            <span className="text-2xl">🥈</span>
+                                            <div>
+                                                <span className="text-xs text-quartz/60">2순위</span>
+                                                <p className="text-quartz font-semibold">{topValues.second}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {topValues.third && (
+                                        <div className="flex items-center gap-3 bg-white rounded-xl p-3 shadow-sm">
+                                            <span className="text-2xl">🥉</span>
+                                            <div>
+                                                <span className="text-xs text-quartz/60">3순위</span>
+                                                <p className="text-quartz font-semibold">{topValues.third}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <p className="text-quartz/50 text-center py-4">
+                                    가치관 TOP 3를 선택해주세요
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="space-y-4">
+                            <div className="border-l-4 border-indian-red pl-4">
+                                <h4 className="text-sm text-quartz/60 mb-1">MBTI / 성격</h4>
+                                <p className="text-quartz font-medium">
+                                    {mbti || 'MBTI와 성격을 입력해주세요'}
+                                </p>
+                            </div>
+
+                            <div className="border-l-4 border-tulip pl-4">
+                                <h4 className="text-sm text-quartz/60 mb-1">취미</h4>
+                                <p className="text-quartz font-medium">
+                                    {hobby || '취미를 입력해주세요'}
+                                </p>
+                            </div>
+
+                            <div className="border-l-4 border-cordovan pl-4">
+                                <h4 className="text-sm text-quartz/60 mb-1">좋아하는 데이트 스타일</h4>
+                                <p className="text-quartz font-medium">
+                                    {dateStyle || '데이트 스타일을 입력해주세요'}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-almond/30 px-6 py-4 text-center">
+                        <p className="text-quartz/50 text-sm">
+                            🌸 로테이션 소개팅 프로필 카드 🌸
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        function ValueSelector({ onSelectionChange }) {
+            const [selectedValues, setSelectedValues] = useState([]);
+
+            const handleSelect = (value) => {
+                let newSelection;
+
+                if (selectedValues.includes(value)) {
+                    newSelection = selectedValues.filter(v => v !== value);
+                } else if (selectedValues.length < 3) {
+                    newSelection = [...selectedValues, value];
+                } else {
+                    return;
+                }
+
+                setSelectedValues(newSelection);
+                onSelectionChange({
+                    first: newSelection[0] || '',
+                    second: newSelection[1] || '',
+                    third: newSelection[2] || '',
+                });
+            };
+
+            const getRank = (value) => {
+                const index = selectedValues.indexOf(value);
+                return index !== -1 ? index + 1 : null;
+            };
+
+            return (
+                <div>
+                    <label className="block text-quartz font-semibold mb-3">
+                        선호하는 가치관 (3개 선택)
+                    </label>
+                    <p className="text-sm text-quartz/60 mb-4">
+                        중요한 순서대로 3개를 선택해주세요
+                    </p>
+                    
+                    <div className="grid grid-cols-2 gap-3">
+                        {VALUE_CATEGORIES.map((category) => {
+                            const rank = getRank(category.value);
+                            const isSelected = rank !== null;
+
+                            return (
+                                <button
+                                    key={category.value}
+                                    onClick={() => handleSelect(category.value)}
+                                    className={`
+                                        relative p-4 rounded-2xl border-2 transition-all duration-200
+                                        ${isSelected 
+                                            ? 'bg-indian-red text-white border-indian-red shadow-lg scale-105' 
+                                            : 'bg-white text-quartz border-almond hover:border-tulip hover:shadow-md'
+                                        }
+                                    `}
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-2xl">{category.emoji}</span>
+                                        <span className="font-medium">{category.label}</span>
+                                    </div>
+                                    
+                                    {isSelected && (
+                                        <div className="absolute -top-2 -right-2 w-7 h-7 bg-cordovan text-white rounded-full flex items-center justify-center text-sm font-bold shadow-lg">
+                                            {rank}
+                                        </div>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {selectedValues.length === 3 && (
+                        <div className="mt-4 p-3 bg-tulip/10 rounded-xl border border-tulip/30">
+                            <p className="text-sm text-quartz text-center">
+                                ✨ 3개의 가치관을 모두 선택했어요!
+                            </p>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function Toast({ message, isVisible, onClose, type = 'success' }) {
+            useEffect(() => {
+                if (isVisible) {
+                    const timer = setTimeout(() => {
+                        onClose();
+                    }, 3000);
+                    return () => clearTimeout(timer);
+                }
+            }, [isVisible, onClose]);
+
+            const bgColor = {
+                success: 'bg-indian-red',
+                error: 'bg-cordovan',
+                info: 'bg-tulip',
+            }[type];
+
+            if (!isVisible) return null;
+
+            return (
+                <div className="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50">
+                    <div className={`${bgColor} text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3`}>
+                        {type === 'success' && <span className="text-2xl">✅</span>}
+                        {type === 'error' && <span className="text-2xl">❌</span>}
+                        {type === 'info' && <span className="text-2xl">ℹ️</span>}
+                        <p className="font-medium">{message}</p>
+                    </div>
+                </div>
+            );
+        }
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('input');
+            const [isLoading, setIsLoading] = useState(false);
+            const [toast, setToast] = useState({ message: '', isVisible: false, type: 'success' });
+
+            const [profileData, setProfileData] = useState({
+                animalEmoji: '🐰',
+                nickname: '',
+                topValues: { first: '', second: '', third: '' },
+                mbti: '',
+                introSentence: '',
+                hobby: '',
+                dateStyle: '',
+            });
+
+            const handleInputChange = (field, value) => {
+                setProfileData(prev => ({ ...prev, [field]: value }));
+            };
+
+            const validateProfile = () => {
+                if (!profileData.nickname.trim()) {
+                    showToast('닉네임을 입력해주세요', 'error');
+                    return false;
+                }
+                if (!profileData.topValues.first || !profileData.topValues.second || !profileData.topValues.third) {
+                    showToast('가치관 3개를 모두 선택해주세요', 'error');
+                    return false;
+                }
+                return true;
+            };
+
+            const showToast = (message, type = 'success') => {
+                setToast({ message, isVisible: true, type });
+            };
+
+            const handleSaveImage = async () => {
+                if (!validateProfile()) return;
+
+                setIsLoading(true);
+                
+                try {
+                    setActiveTab('preview');
+                    await new Promise(resolve => setTimeout(resolve, 300));
+
+                    const element = document.getElementById('profile-card');
+                    const canvas = await html2canvas(element, {
+                        backgroundColor: '#ffffff',
+                        scale: 2,
+                    });
+
+                    const link = document.createElement('a');
+                    link.download = `${profileData.nickname}_프로필카드.png`;
+                    link.href = canvas.toDataURL();
+                    link.click();
+
+                    showToast('프로필 카드가 저장되었어요! 🎉', 'success');
+                } catch (error) {
+                    console.error('Error saving image:', error);
+                    showToast('이미지 저장에 실패했어요', 'error');
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-almond">
+                    <div className="max-w-[430px] mx-auto min-h-screen bg-white shadow-2xl relative">
+                        <div className="bg-gradient-to-r from-indian-red to-tulip p-6 text-white">
+                            <h1 className="text-2xl font-bold mb-2">🌸 소개팅 프로필 카드</h1>
+                            <p className="text-sm text-white/90">
+                                나를 소개하는 감성 프로필을 만들어보세요
+                            </p>
+                        </div>
+
+                        <div className="flex border-b border-almond sticky top-0 bg-white z-10">
+                            <button
+                                onClick={() => setActiveTab('input')}
+                                className={`flex-1 py-4 font-semibold transition-colors ${
+                                    activeTab === 'input'
+                                        ? 'text-indian-red border-b-2 border-indian-red'
+                                        : 'text-quartz/50'
+                                }`}
+                            >
+                                ✏️ 입력하기
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('preview')}
+                                className={`flex-1 py-4 font-semibold transition-colors ${
+                                    activeTab === 'preview'
+                                        ? 'text-indian-red border-b-2 border-indian-red'
+                                        : 'text-quartz/50'
+                                }`}
+                            >
+                                👀 미리보기
+                            </button>
+                        </div>
+
+                        <div className="pb-32">
+                            {activeTab === 'input' ? (
+                                <div className="p-6 space-y-6">
+                                    <div>
+                                        <label className="block text-quartz font-semibold mb-3">
+                                            나를 나타내는 동물
+                                        </label>
+                                        <div className="grid grid-cols-6 gap-2">
+                                            {ANIMAL_EMOJIS.map((emoji) => (
+                                                <button
+                                                    key={emoji}
+                                                    onClick={() => handleInputChange('animalEmoji', emoji)}
+                                                    className={`text-4xl p-3 rounded-xl transition-all ${
+                                                        profileData.animalEmoji === emoji
+                                                            ? 'bg-indian-red/20 scale-110 shadow-lg'
+                                                            : 'bg-almond/30 hover:bg-almond/60'
+                                                    }`}
+                                                >
+                                                    {emoji}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-quartz font-semibold mb-2">닉네임</label>
+                                        <input
+                                            type="text"
+                                            value={profileData.nickname}
+                                            onChange={(e) => handleInputChange('nickname', e.target.value)}
+                                            placeholder="예: 감자왕자, 햇살토끼"
+                                            maxLength={20}
+                                            className="w-full px-4 py-3 rounded-xl border-2 border-almond focus:border-indian-red outline-none transition-colors"
+                                        />
+                                    </div>
+
+                                    <ValueSelector
+                                        onSelectionChange={(values) => handleInputChange('topValues', values)}
+                                    />
+
+                                    <div>
+                                        <label className="block text-quartz font-semibold mb-2">MBTI / 성격</label>
+                                        <input
+                                            type="text"
+                                            value={profileData.mbti}
+                                            onChange={(e) => handleInputChange('mbti', e.target.value)}
+                                            placeholder="예: ENFP / 처음엔 낯가리지만 금방 친해짐"
+                                            className="w-full px-4 py-3 rounded-xl border-2 border-almond focus:border-indian-red outline-none transition-colors"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-quartz font-semibold mb-2">나를 소개하는 한 문장</label>
+                                        <input
+                                            type="text"
+                                            value={profileData.introSentence}
+                                            onChange={(e) => handleInputChange('introSentence', e.target.value)}
+                                            placeholder="예: 웃긴데 은근 진지한 사람"
+                                            className="w-full px-4 py-3 rounded-xl border-2 border-almond focus:border-indian-red outline-none transition-colors"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-quartz font-semibold mb-2">취미</label>
+                                        <input
+                                            type="text"
+                                            value={profileData.hobby}
+                                            onChange={(e) => handleInputChange('hobby', e.target.value)}
+                                            placeholder="예: 산책, 드라이브, 카페투어"
+                                            className="w-full px-4 py-3 rounded-xl border-2 border-almond focus:border-indian-red outline-none transition-colors"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-quartz font-semibold mb-2">좋아하는 데이트 스타일</label>
+                                        <input
+                                            type="text"
+                                            value={profileData.dateStyle}
+                                            onChange={(e) => handleInputChange('dateStyle', e.target.value)}
+                                            placeholder="예: 맛집 탐방, 전시회, 산책, 드라이브"
+                                            className="w-full px-4 py-3 rounded-xl border-2 border-almond focus:border-indian-red outline-none transition-colors"
+                                        />
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="p-6">
+                                    <ProfileCard data={profileData} />
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto bg-white border-t border-almond p-4">
+                            <button
+                                onClick={handleSaveImage}
+                                disabled={isLoading}
+                                className="w-full bg-gradient-to-r from-indian-red to-tulip text-white font-bold py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {isLoading ? (
+                                    <span className="flex items-center justify-center gap-2">
+                                        ⏳ 저장 중...
+                                    </span>
+                                ) : (
+                                    '💾 프로필 카드 저장하기'
+                                )}
+                            </button>
+                        </div>
+
+                        <Toast
+                            message={toast.message}
+                            isVisible={toast.isVisible}
+                            type={toast.type}
+                            onClose={() => setToast(prev => ({ ...prev, isVisible: false }))}
+                        />
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
